@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="zh-Hant" class="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1"
+    />
+    <title>網路預約掛號系統</title>
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/layout.css" />
+    <link rel="stylesheet" href="css/calendar.css" />
+    <link rel="stylesheet" href="css/progress.css" />
+    <link rel="stylesheet" href="css/modal.css" />
+  </head>
+  <body>
+    <header class="clinic-header">
+      <h1 id="clinicTitle">載入中…</h1>
+    </header>
+    <main class="app">
+      <section class="progress-section">
+        <h3 class="progress-title">
+          看診進度表
+          <span class="refresh-wrap">
+            <span
+              class="refresh-icon"
+              id="refreshIcon"
+              aria-label="更新中"
+            ></span>
+            <small class="refresh-time" id="refreshTime"></small>
+          </span>
+        </h3>
+
+        <table class="progress-table">
+          <thead>
+            <tr>
+              <th>醫師</th>
+              <th>看診診號</th>
+              <th>候診人數</th>
+            </tr>
+          </thead>
+          <tbody id="progressTbody">
+            <!-- 由 JS 動態插入 -->
+          </tbody>
+        </table>
+      </section>
+
+      <section class="card" aria-label="月曆">
+        <div class="header">
+          <div>
+            <h1 class="title" id="ym">Loading…</h1>
+            <div class="sub" id="todaySub"></div>
+          </div>
+          <div class="nav" role="group" aria-label="月份切換">
+            <button
+              class="iconbtn"
+              id="prevBtn"
+              aria-label="上一月"
+              title="上一月"
+            >
+              ◀
+            </button>
+            <button
+              class="iconbtn"
+              id="nextBtn"
+              aria-label="下一月"
+              title="下一月"
+            >
+              ▶
+            </button>
+          </div>
+        </div>
+
+        <div class="weekday" aria-hidden="true">
+          <span>日</span><span>一</span><span>二</span><span>三</span
+          ><span>四</span><span>五</span><span>六</span>
+        </div>
+
+        <div class="viewport" id="viewport">
+          <div class="grid" id="gridA"></div>
+          <div
+            class="grid"
+            id="gridB"
+            style="transform: translateX(100%); opacity: 0"
+          ></div>
+        </div>
+
+        <div class="row-hint">
+          <span class="badge">請點擊預約日期開始預約</span>
+        </div>
+      </section>
+    </main>
+
+    <div class="row-hint">
+      <button class="btn btn-success" id="btnRoster">醫師門診表</button>
+      <button class="btn-danger" id="btnLookup" style="margin-left: auto">
+        查詢/取消預約
+      </button>
+    </div>
+
+    <!-- 查詢/取消 Modal（只輸入身分證） -->
+    <div class="modal-backdrop" id="lookupModal" aria-hidden="true">
+      <div
+        class="modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="lookupTitle"
+      >
+        <header id="lookupTitle">查詢 / 取消預約</header>
+        <div class="body">
+          <div class="row">
+            <label for="lookupPid">身分證字號</label>
+            <input
+              id="lookupPid"
+              type="text"
+              maxlength="10"
+              autocomplete="off"
+              placeholder="例如 A123456789"
+            />
+          </div>
+          <div class="row">
+            <!-- 這裡放查詢結果的表格 -->
+            <div id="lookupBox" class="sub">請輸入身分證字號後按「查詢」。</div>
+          </div>
+        </div>
+        <footer>
+          <button class="btn-ghost" id="lookupClose">關閉</button>
+          <button class="btn-primary" id="lookupDo">查詢</button>
+        </footer>
+      </div>
+    </div>
+    <!-- 醫師門診表 Modal -->
+    <div class="modal-backdrop" id="rosterModal" aria-hidden="true">
+      <div
+        class="modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="rosterTitle"
+      >
+        <header id="rosterTitle">醫師門診表</header>
+
+        <div class="body">
+          <!-- 工具列：月份/醫師 -->
+          <div class="toolbar">
+            <label class="sub" for="rosterMonth">月份：</label>
+            <input type="month" id="rosterMonth" />
+
+            <label class="sub" for="rosterDoctor">醫師：</label>
+            <select id="rosterDoctor">
+              <option value="all">全部醫師</option>
+            </select>
+
+            <button class="btn" id="rosterRefresh">重新整理</button>
+          </div>
+
+          <!-- 表格 -->
+          <div class="table-wrap">
+            <table id="rosterTable" class="table">
+              <thead>
+                <tr>
+                  <th>日期</th>
+                  <th>星期</th>
+                  <th>早班</th>
+                  <th>午班</th>
+                  <th>晚班</th>
+                </tr>
+              </thead>
+              <tbody>
+                <!-- 由 JS 動態填入 -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <footer>
+          <button class="btn-success" id="rosterClose">關閉</button>
+        </footer>
+      </div>
+    </div>
+
+    <!-- 輸入身分證 Modal -->
+    <div class="modal-backdrop" id="idModal">
+      <div
+        class="modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="modalTitle"
+      >
+        <header id="modalTitle">預約身分確認</header>
+        <div class="body">
+          <div class="row">
+            <span class="nnsub">預約日期：</span>
+            <span class="datepill" id="pickedDatePill">—</span>
+            <input type="hidden" id="bkDate" />
+          </div>
+          <div class="row">
+            <label class="sub">班別：</label>
+            <div class="radios" id="shiftRadios">
+              <span class="muted" id="shiftLoading">讀取可預約班別中…</span>
+            </div>
+          </div>
+          <div class="row" id="doctorsRow">
+            <div class="chips" id="doctorChips">
+              <span class="sub">讀取中…</span>
+            </div>
+          </div>
+
+          <div class="row">
+            <label for="idInput">身分證字號（大寫英數）：</label>
+            <input
+              id="idInput"
+              type="text"
+              inputmode="text"
+              autocomplete="off"
+              placeholder="例如：A123456789"
+              maxlength="10"
+              style="text-transform: uppercase;"
+            />
+            <small class="sub" id="idHint"
+              >格式：英文字母1碼＋9位數字（範例 A123456789）</small
+            >
+          </div>
+        </div>
+        <footer>
+          <button class="btn-ghost" id="btnCancel">取消</button>
+          <button class="btn-primary" id="btnSubmit">送出</button>
+        </footer>
+      </div>
+    </div>
+    <div class="toast" id="toast"><i>✓</i><span>訊息內容</span></div>
+    <!-- 通用提示視窗（按下「確定」才關閉） -->
+
+    <div class="modal-backdrop" id="alertModal" aria-hidden="true">
+      <div
+        class="modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="alertTitle"
+      >
+        <header id="alertTitle">提示</header>
+        <div class="body">
+          <p id="alertMsg">訊息內容</p>
+        </div>
+        <footer>
+          <button class="btn-primary" id="alertOk">確定</button>
+        </footer>
+      </div>
+    </div>
+
+    <!-- 首次進入提醒視窗 -->
+    <!-- 公告提醒 Modal（初始隱藏，由 JS 控制顯示） -->
+    <div class="modal-backdrop" id="welcomeModal" aria-hidden="true">
+      <div
+        class="modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="welcomeTitle"
+      >
+        <header id="welcomeTitle">
+          <span id="welcomeTitleText">提醒</span>
+        </header>
+        <div class="body">
+          <p id="welcomeBodyText">載入中…</p>
+        </div>
+        <footer>
+          <button class="btn-primary" id="welcomeOk" type="button">
+            我知道了
+          </button>
+        </footer>
+      </div>
+    </div>
+
+    <footer class="clinic-footer">
+      <h3 id="clinicTelephone">載入中…</h3>
+      <h3 id="clinicAddress">載入中…</h3>
+    </footer>
+    <script type="module" src="js/main.js"></script>
+  </body>
+</html>

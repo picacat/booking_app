@@ -1,0 +1,190 @@
+/* 月曆主容器寬度控制 */
+.app {
+  width: min(var(--app-side-percent), var(--app-max-width));
+  margin-left: auto;
+  margin-right: auto;
+  padding: 16px;
+  box-sizing: border-box;
+  /* border: 2px dashed #0f5132; /\* 🟢 測試線：方便看出範圍 *\/ */
+}
+
+/* 卡片之間的間距 */
+.card {
+  margin-bottom: 12px;
+}
+
+/* 月曆卡片內的提示列（只作用在月曆區） */
+section[aria-label="月曆"] .row-hint {
+  background: var(--green-light);
+  color: var(--green-deep);
+  border-radius: 0 0 var(--radius) var(--radius);
+  padding: 8px 12px;
+  text-align: center;
+  font-weight: 600;
+}
+
+/* .app 外面的那排（查詢/取消按鈕）也對齊主寬度 */
+body > .row-hint {
+  width: min(95%, 520px);
+  margin: 0 auto 8px;
+  padding: 0 12px 6px;
+  background: transparent !important; /* 移除背景色 */
+  box-sizing: border-box;
+}
+
+.clinic-header {
+  text-align: center;
+  margin-top: 20px;
+}
+.clinic-header h1 {
+  margin: 0;
+  font-size: 1.8em;
+  font-weight: bold;
+  letter-spacing: 2px;
+  color: #333;
+}
+@media (max-width: 600px) {
+  .clinic-header h1 {
+    font-size: 1.4em;
+  }
+}
+
+/* === 月曆主容器寬度（<main class="app">）=== */
+.app {
+  width: min(var(--app-side-percent, 95%), var(--app-max-width, 520px));
+  margin: 6px auto; /* 置中 */
+  padding: 16px; /* 與內部留白 */
+  box-sizing: border-box;
+}
+
+.card {
+  background: var(--panel);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  margin-bottom: 12px;
+  transition: transform 0.2s ease;
+}
+.card:hover {
+  transform: translateY(-2px);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  background: linear-gradient(135deg, var(--green-main), var(--green-deep));
+  color: #fff;
+  border-radius: var(--radius) var(--radius) 0 0;
+}
+.title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: bold;
+  color: #fff;
+}
+.sub {
+  color: #d1e7dd;
+  font-size: 13px;
+}
+
+.clinic-footer {
+  width: min(100%, 520px);
+  margin: 20px auto 0;
+  padding: 16px 0 calc(16px + env(safe-area-inset-bottom));
+  background: linear-gradient(135deg, #c9ecd8, var(--green-lighter));
+  border-radius: 20px;
+  text-align: center;
+  color: var(--green-deep);
+  box-shadow: 0 8px 20px rgba(0, 128, 64, 0.15);
+}
+/* 讓月曆貼齊容器左右，不留白邊 */
+.app {
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+
+/* 月曆卡片本身撐滿 */
+.app .card {
+  width: 100%;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
+/* ===== 看診進度表（表格版） ===== */
+
+.progress-section {
+  width: 100%;
+  background: #fff;
+  border: 1px solid #cfe7d9;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  overflow: hidden;
+  margin-bottom: 16px; /* 與月曆的間距 */
+}
+
+.progress-title {
+  background-color: #0f7a4a; /* 深綠（與月曆 header 一致） */
+  color: white;
+  margin: 0;
+  padding: 10px 14px;
+  font-size: 1.05rem;
+}
+
+/* 表格樣式 */
+.progress-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 1rem;
+}
+
+.progress-table th,
+.progress-table td {
+  padding: 10px 12px;
+  text-align: center;
+  border-bottom: 1px solid #cfe7d9;
+  word-break: break-word; /* 避免文字溢出 */
+}
+
+/* 表頭背景色 */
+.progress-table thead th {
+  background-color: #e7f5ec; /* 淺綠 */
+  font-weight: bold;
+  color: #104f37;
+}
+
+/* 交錯列背景 */
+.progress-table tbody tr:nth-child(even) {
+  background-color: #f9fcfa;
+}
+
+/* 滑鼠懸停效果（選擇性） */
+.progress-table tbody tr:hover {
+  background-color: #f1f8f5;
+}
+
+/* ====== 更新中圖示 ====== */
+.refresh-icon {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  margin-left: 8px;
+  border: 2px solid white; /* 外圈顏色 */
+  border-top-color: transparent; /* 形成旋轉缺口 */
+  border-radius: 50%;
+  vertical-align: middle;
+  animation: spin 1s linear infinite;
+  opacity: 0.9;
+}
+
+/* 旋轉動畫 */
+@keyframes spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}

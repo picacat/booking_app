@@ -1,0 +1,361 @@
+/* ===========================
+   Modal — 隔離、安全、防跑版
+   =========================== */
+
+/* 背景遮罩：預設隱藏，.show 顯示 */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  display: none; /* 由 .show 開啟 */
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.35);
+  z-index: 1000; /* 高於卡片與頁尾 */
+  -webkit-overflow-scrolling: touch;
+}
+.modal-backdrop.show {
+  display: flex;
+  animation: modal-fadein 0.25s ease;
+}
+
+/* 動畫 */
+@keyframes modal-fadein {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes modal-popin {
+  from {
+    transform: scale(0.98);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* 內容容器 */
+.modal {
+  box-sizing: border-box;
+  width: min(100%, 480px);
+  max-height: calc(100dvh - 48px); /* 上下留白，避免頂到螢幕 */
+  background: #fff;
+  border-radius: 16px;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.18);
+  overflow: hidden; /* 讓 header/footer 固定，body 內捲動 */
+  animation: modal-popin 0.2s ease;
+}
+
+/* 避免外部 .row/.sub 等規則汙染，這裡重新定義命名空間 */
+.modal * {
+  box-sizing: border-box;
+}
+
+/* Header / Body / Footer 結構 */
+.modal > header {
+  padding: 14px 16px;
+  font-weight: 700;
+  font-size: 24px;
+  line-height: 1.25;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+}
+.modal > .body {
+  display: grid;
+  gap: 12px;
+  padding: 14px 16px;
+  overflow: auto; /* 內容過長時內捲動 */
+  max-height: calc(100dvh - 48px - 56px - 56px);
+  /* 視口高度 - 外圍留白 - header 高度 - footer 高度 */
+  -webkit-overflow-scrolling: touch;
+}
+.modal > footer {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  padding: 12px 16px;
+  border-top: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+/* 內部表單排版（只在 modal 範圍內生效） */
+.modal .row {
+  display: grid;
+  gap: 6px;
+}
+.modal label {
+  color: #4b5563;
+  font-size: 16px;
+}
+.modal .sub {
+  color: #6b7280;
+  font-size: 14px;
+}
+
+/* 欄位 */
+.modal input[type="text"],
+.modal input[type="search"],
+.modal input[type="tel"],
+.modal input[type="email"],
+.modal input[type="number"] {
+  width: 100%;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  border-radius: 10px;
+  padding: 12px;
+  font-size: 16px;
+  outline: none;
+  transition:
+    box-shadow 0.15s ease,
+    border-color 0.15s ease;
+}
+.modal input[type="text"]:focus,
+.modal input[type="search"]:focus,
+.modal input[type="tel"]:focus,
+.modal input[type="email"]:focus,
+.modal input[type="number"]:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+
+/* 日期 pill、單選群組等小元件 */
+.modal .datepill {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #f3f4f6;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  font-size: 18px;
+}
+.modal .radios {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.modal .radio {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  border-radius: 999px;
+  padding: 6px 10px;
+  cursor: pointer;
+  font-size: 18px;
+}
+.modal .radio input {
+  accent-color: #16a34a;
+}
+
+/* 醫師 chips 區塊 */
+.modal #doctorChips fieldset {
+  border: none;
+  margin: 0;
+  padding: 4px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.modal #doctorChips fieldset legend {
+  width: 100%;
+  margin-bottom: 4px;
+  font-weight: 700;
+}
+.modal #doctorChips label.radio {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid #ccc;
+  background: #f5f5f5;
+  cursor: pointer;
+  font-size: 18px;
+  font-weight: 500;
+  color: #333;
+  transition: all 0.2s ease;
+}
+.modal #doctorChips label.radio:hover {
+  background: #e9f3ff;
+  border-color: #0078d7;
+}
+.modal #doctorChips label.radio input[type="radio"] {
+  width: 16px;
+  height: 16px;
+  accent-color: #0078d7;
+}
+.modal #doctorChips label.radio input[type="radio"]:checked + span {
+  font-weight: 600;
+  color: #0078d7;
+}
+
+/* 按鈕（沿用全域，但確保在 modal 內距離與大小妥當） */
+.modal .btn-ghost,
+.modal .btn-primary {
+  font-size: 16px;
+  border-radius: 10px;
+  padding: 10px 14px;
+}
+
+/* 小螢幕微調（避免鍵盤蓋住、保留多一點內部捲動空間） */
+@media (max-width: 480px) {
+  .modal {
+    width: min(100%, 520px);
+    max-height: calc(100svh - 32px);
+  }
+  .modal > .body {
+    max-height: calc(100svh - 32px - 52px - 56px);
+  }
+}
+
+/* 當 backdrop 顯示時，阻止背景頁面滾動（需要在 JS 加上 .modal-open） */
+html.modal-open,
+body.modal-open {
+  overflow: hidden !important;
+}
+/* ====== 調整 modal 內的文字大小與可讀性 ====== */
+
+/* 標籤（label）字體放大、加粗 */
+.modal label {
+  font-size: 18px;
+  font-weight: 600;
+  color: #333;
+}
+
+/* 子標註（.sub，例如「格式：英文字母1碼＋9位數字…」） */
+.modal .sub {
+  font-size: 16px;
+  font-weight: 700;
+  color: #555;
+}
+
+/* 區塊標題（像「預約日期」「班別」）與內容距離微調 */
+.modal .row {
+  margin-bottom: 8px;
+}
+#idHint {
+  font-size: 12px;
+}
+
+/* /\* modal 顯示切換（若你專案已有可略過） *\/ */
+/* .modal-backdrop { */
+/*   display: none; */
+/* } */
+/* .modal-backdrop.show { */
+/*   display: block; */
+/* } */
+
+/* 綠色按鈕外觀（沿用與 .btn/.btn-danger 相同尺寸） */
+.btn-success {
+  background-color: #1f9d55;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 0.6rem 1.2rem;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    transform 0.1s ease;
+}
+.btn-success:hover {
+  background-color: #28b463;
+}
+.btn-success:active {
+  transform: scale(0.98);
+}
+
+/* roster modal 內部表格微調（可貼在任一共用 css） */
+#rosterModal .toolbar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+#rosterModal .table-wrap {
+  max-height: 60vh;
+  overflow: auto;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 10px;
+}
+#rosterModal table.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+#rosterModal thead th {
+  position: sticky;
+  top: 0;
+  background: #eaf7ef;
+  text-align: left;
+  padding: 0.6rem 0.5rem;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+}
+#rosterModal tbody td {
+  padding: 0.5rem;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+  vertical-align: top;
+  line-height: 1.4;
+}
+#rosterModal tbody tr:hover {
+  background: #f7fbf8;
+}
+
+/* 醫師按鈕：綠底白字，與主要 UI 按鈕一致風格 */
+.doctor-btn-solid {
+  display: inline-block;
+  background-color: #1f9d55;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 0.22rem 0.55rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  margin: 1px 0;
+  transition:
+    background-color 0.2s ease,
+    transform 0.1s ease;
+}
+
+.doctor-btn-solid:hover {
+  background-color: #28b463;
+}
+
+.doctor-btn-solid:active {
+  transform: scale(0.97);
+}
+
+.doctor-btn-colored {
+  display: inline-block;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 0.22rem 0.55rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  margin: 1px 0;
+  line-height: 1.2;
+  transition:
+    opacity 0.2s ease,
+    transform 0.1s ease;
+}
+
+.doctor-btn-colored:hover {
+  opacity: 0.9;
+}
+
+.doctor-btn-colored:active {
+  transform: scale(0.97);
+}
+
+#alertMsg {
+  white-space: pre-line;
+  font-size: 1.3rem;
+  line-height: 1.5;
+}

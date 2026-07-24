@@ -1,0 +1,26 @@
+#!/bin/sh
+# 放到 /usr/local/etc/rc.d/booking 並 chmod +x
+# /etc/rc.conf 加入：booking_enable="YES"
+# 啟動：service booking start
+
+# PROVIDE: booking
+# REQUIRE: LOGIN mysql
+# KEYWORD: shutdown
+
+. /etc/rc.subr
+
+name=booking
+rcvar=booking_enable
+
+load_rc_config $name
+: ${booking_enable:="NO"}
+: ${booking_dir:="/usr/local/www/booking_app"}
+: ${booking_user:="www"}
+
+pidfile="/var/run/${name}.pid"
+command="/usr/sbin/daemon"
+command_args="-P ${pidfile} -r -f -u ${booking_user} \
+    ${booking_dir}/venv/bin/uvicorn app.main:app \
+    --host 127.0.0.1 --port 8001 --app-dir ${booking_dir}"
+
+run_rc_command "$1"

@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>醫療盤點系統</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol"; background: #f8f9fa; padding: 10px; margin: 0; }
+        .container { max-width: 600px; margin: auto; padding-top: 10px; }
+        .inv-card { background: white; border-radius: 10px; padding: 15px; margin-bottom: 10px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+        .med-name { font-weight: bold; font-size: 1.1em; color: #333; }
+        .med-meta { font-size: 0.85em; color: #666; margin: 5px 0; display: flex; flex-wrap: wrap; }
+        .qty-box { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; }
+        .input-qty { flex-grow: 1; margin-left: 10px; font-size: 1.4em; border: 2px solid #007bff; border-radius: 6px; text-align: center; padding: 5px; box-sizing: border-box; }
+        .save-status { font-size: 0.8em; margin-top: 5px; text-align: right; height: 1em; } /* 固定高度避免跳動 */
+        .search-bar { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; margin-bottom: 15px; box-sizing: border-box; font-size: 1em; }
+        .badge { background: #e9ecef; padding: 2px 8px; border-radius: 4px; margin-right: 5px; margin-bottom: 5px; white-space: nowrap;}
+        .list-title { text-align: center; color: #333; margin-bottom: 20px; }
+        .back-button { background: #6c757d; color: white; border: none; padding: 10px 15px; border-radius: 5px; margin-bottom: 15px; display: block; width: fit-content; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h3 id="main-title" class="list-title">載入中...</h3>
+
+        <div id="list-view">
+            </div>
+
+        <div id="item-view" style="display:none;">
+            <button class="back-button" onclick="goBackToList()">← 返回清單</button>
+            <input type="text" id="search" class="search-bar" placeholder="搜尋品名、代碼或儲位..." oninput="filterItems()">
+            <div id="items-container">
+                </div>
+        </div>
+    </div>
+
+    <script>
+        let currentItems = []; // 用於儲存當前盤點單的所有項目
+        let currentInventoryKey = null; // 儲存當前選中的盤點單號
+
+        // 1. 載入盤點單列表
+        async function loadInventoryLists() {
+            document.getElementById('main-title').innerText = "請選擇盤點單";
+            document.getElementById('list-view').style.display = 'block';
+            document.getElementById('item-view').style.display = 'none';
+
+            try {
+                const res = await fetch('/api/v1/inventory/lists'); // 配合你的 API 路徑
+                if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
+                const data = await res.json();
+                
+                const listView = document.getElementById('list-view');
+                if (data.length === 0) {
+                    listView.innerHTML = '<div class="inv-card" style="text-align:center;">目前沒有進行中的盤點單</div>';
+                } else {
+                    listView.innerHTML = data.map(i => `
+                        <div class="inv-card" onclick="loadInventoryItems(${i.StockInventoryKey})">
+                            <b>單號: ${i.StockInventoryKey}</b><br>
+                            <small>日期: ${i.StockInventoryDate} | 人員: ${i.Inspector || '未設定'}</small>
+                        </div>
+                    `).join('');
+                }
+            } catch (error) {
+                console.error("Error loading inventory lists:", error);
+                document.getElementById('list-view').innerHTML = `<div class="inv-card" style="color:red; text-align:center;">載入盤點單失敗: ${error.message}</div>`;
+            }
+        }
+
+        // 2. 載入指定盤點單的項目明細
+        async function loadInventoryItems(key) {
+            currentInventoryKey = key;
+            document.getElementById('list-view').style.display = 'none';
+            document.getElementById('item-view').style.display = 'block';
+            document.getElementById('main-title').innerText = `盤點中 (單號: ${key})`;
+            document.getElementById('search').value = ''; // 清空搜尋框
+
+            try {
+                const res = await fetch(`/api/v1/inventory/items/${key}`); // 配合你的 API 路徑
+                if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
+                currentItems = await res.json();
+                renderItems(currentItems);
+            } catch (error) {
+                console.error("Error loading inventory items:", error);
+                document.getElementById('items-container').innerHTML = `<div class="inv-card" style="color:red; text-align:center;">載入明細失敗: ${error.message}</div>`;
+            }
+        }
+
+        // 渲染盤點項目到頁面
+        function renderItems(itemsToRender) {
+            const container = document.getElementById('items-container');
+            if (itemsToRender.length === 0) {
+                container.innerHTML = '<div class="inv-card" style="text-align:center;">此盤點單沒有任何項目</div>';
+                return;
+            }
+            container.innerHTML = itemsToRender.map(i => `
+                <div class="inv-card">
+                    <div class="med-name">${i.MedicineName}</div>
+                    <div class="med-meta">
+                        <span class="badge">代碼: ${i.MedicineCode}</span> 
+                        <span class="badge">儲位: ${i.Location || '未標註'}</span>
+                    </div>
+                    <div class="qty-box">
+                        <div style="font-size:0.9em; color:#888">帳面: ${i.BookQty}</div>
+                        <input type="number" class="input-qty" value="${i.InvQty || ''}" 
+                               onchange="updateInventoryQty(${i.StockInventoryItemsKey}, this)" 
+                               inputmode="decimal">
+                    </div>
+                    <div id="s-${i.StockInventoryItemsKey}" class="save-status"></div>
+                </div>
+            `).join('');
+        }
+
+        // 3. 過濾搜尋功能
+        function filterItems() {
+            const query = document.getElementById('search').value.toLowerCase();
+            const filtered = currentItems.filter(item => 
+                item.MedicineName.toLowerCase().includes(query) || 
+                item.MedicineCode.toLowerCase().includes(query) ||
+                (item.Location && item.Location.toLowerCase().includes(query))
+            );
+            renderItems(filtered);
+        }
+
+        // 4. 即時更新盤點數量
+        async function updateInventoryQty(itemKey, inputElement) {
+            const statusEl = document.getElementById(`s-${itemKey}`);
+            const newValue = inputElement.value;
+
+            if (newValue === "") { // 如果清空了，表示未盤點，可以送 0 或 null，看你後端怎麼處理
+                 statusEl.innerText = ""; // 清空狀態
+                 return; 
+            }
+
+            statusEl.innerText = "儲存中...";
+            statusEl.style.color = "orange";
+            inputElement.style.borderColor = "orange"; // 視覺提示
+
+            try {
+                const res = await fetch('/api/v1/inventory/update', { // 配合你的 API 路徑
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ items_key: itemKey, actual_qty: parseFloat(newValue) })
+                });
+                
+                if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
+                
+                statusEl.innerText = "✓ 已儲存";
+                statusEl.style.color = "green";
+                inputElement.style.borderColor = "green";
+                setTimeout(() => { 
+                    statusEl.innerText = ""; // 成功後清空狀態
+                    inputElement.style.borderColor = "#007bff"; // 恢復預設顏色
+                }, 1500); // 1.5 秒後清除狀態顯示
+            } catch (error) {
+                console.error("儲存失敗:", error);
+                statusEl.innerText = `✗ 儲存失敗: ${error.message}`;
+                statusEl.style.color = "red";
+                inputElement.style.borderColor = "red";
+                setTimeout(() => { inputElement.style.borderColor = "#007bff"; }, 3000); // 3 秒後恢復
+            }
+        }
+
+        // 返回盤點單列表
+        function goBackToList() {
+            loadInventoryLists(); // 重新載入列表以更新狀態
+        }
+
+        // 頁面載入時先顯示盤點單列表
+        loadInventoryLists();
+    </script>
+</body>
+</html>

@@ -1,0 +1,175 @@
+:root {
+  --app-max-width: 600px; /* ← 想要多寬就改這個 */
+  --app-side-percent: 95%; /* ← 小螢幕時的彈性寬度 */
+  --app-pad-x: 12px; /* ← 左右內距 */
+}
+
+/* 全域：盒模型一致 */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* 全域：可垂直捲動，不鎖死高度 */
+html,
+body {
+  min-height: 100dvh;
+  height: auto;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: none;
+  touch-action: pan-y;
+}
+
+/* 保證不是 grid 置中（避免外層誤設 body: grid） */
+body {
+  display: block !important;
+  place-items: unset !important;
+  align-items: unset !important;
+  justify-content: unset !important;
+}
+
+:root {
+  --text: #111827;
+  --muted: #4b5563;
+  --primary: #16a34a;
+  --danger: #b91c1c;
+  --ring: #2563eb;
+  --panel: #fff;
+
+  /* 綠色主題 */
+  --green-deep: #0f5132;
+  --green-main: #198754;
+  --green-light: #d1e7dd;
+  --green-lighter: #e9f7ef;
+
+  --radius: 14px;
+  --shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+
+  --app-max-width: 600px; /* ← 修改這裡 */
+  --app-side-percent: 95%;
+  --app-pad-x: 12px;
+}
+
+html,
+body {
+  min-height: 100dvh;
+  margin: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-x: none;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+  background: linear-gradient(180deg, var(--green-lighter), #ffffff);
+  color: var(--text);
+  font-family: -apple-system, "Noto Sans TC", "Segoe UI", Roboto, sans-serif;
+}
+
+/* 共用按鈕 */
+.btn-primary,
+.btn-danger,
+.btn-ghost {
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 16px;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+.btn-primary {
+  background: var(--primary);
+  color: #fff;
+  border: none;
+}
+.btn-danger {
+  background: var(--danger);
+  color: #fff;
+  border: none;
+}
+/* 綠色主按鈕，大小與查詢/取消預約一致 */
+.btn-success {
+  background-color: #1f9d55; /* 深綠 */
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 0.6rem 1.2rem;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    transform 0.1s ease;
+}
+
+/* 滑鼠懸停與按下效果 */
+.btn-success:hover {
+  background-color: #28b463; /* 稍亮一點的綠 */
+}
+
+.btn-success:active {
+  transform: scale(0.98);
+}
+
+.btn-ghost {
+  background: #fff;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+}
+.btn-primary[disabled],
+.btn-danger[disabled] {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* 表格 */
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 16px;
+}
+.table th,
+.table td {
+  padding: 10px 8px;
+  border-bottom: 1px solid #e5e7eb;
+}
+.table th {
+  color: var(--muted);
+  font-weight: 600;
+}
+.table tr:hover td {
+  background: #fafafa;
+}
+
+/* Toast */
+.toast {
+  position: fixed;
+  bottom: 40px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 220px;
+  padding: 12px 18px;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 500;
+  color: #fff;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.3);
+  opacity: 0;
+  transition: all 0.3s ease;
+  z-index: 1000;
+}
+.toast.show {
+  opacity: 1;
+  transform: translate(-50%, -10px);
+}
+.toast.success {
+  background: #2ecc71;
+}
+.toast.error {
+  background: #e74c3c;
+}
+.toast.info {
+  background: #3498db;
+}

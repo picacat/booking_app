@@ -1,0 +1,45 @@
+.progress-container {
+  padding: 0 12px 16px;
+}
+
+.progress-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  text-align: center;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+.progress-table thead th {
+  background: #0d6b63;
+  color: #fff;
+  padding: 10px 6px;
+  font-weight: 700;
+}
+.progress-table tbody td {
+  border-top: 1px solid #dfe7e5;
+  padding: 12px 6px;
+}
+.progress-table tbody tr:nth-child(even) td {
+  background: #eef7f5;
+}
+
+.progress-empty,
+.progress-error {
+  padding: 12px;
+  text-align: center;
+  font-weight: 600;
+}
+.progress-error {
+  color: #b6383b;
+}
+
+/* 讓看診進度表就算不在 .app 內，也維持與月曆同寬 */
+section[aria-label="看診進度表"] {
+  width: min(95%, 520px);
+  margin: 0 auto 12px;
+  box-sizing: border-box;
+}
+section[aria-label="看診進度表"] .progress-container {
+  padding: 0 12px 16px; /* 左右留白 */
+}
