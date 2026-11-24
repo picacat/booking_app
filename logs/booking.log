@@ -1,0 +1,85 @@
+INFO:     127.0.0.1:57920 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57133 - "GET / HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:57133 - "GET /css/base.css HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:57133 - "GET /css/layout.css HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:59281 - "GET /css/calendar.css HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:57133 - "GET /css/progress.css HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:59281 - "GET /css/modal.css HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:57133 - "GET /js/main.js HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:57133 - "GET /js/calendar.js HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:59281 - "GET /js/booking.js HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:57133 - "GET /js/lookup.js HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:59281 - "GET /js/roster.js HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:59281 - "GET /js/clinic.js HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:57133 - "GET /js/progress.js HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:59281 - "GET /js/notice.js HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:57133 - "GET /js/api.js HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:59281 - "GET /js/utils.js HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:57133 - "GET /js/modal.js HTTP/1.1" 304 Not Modified
+Database connection pool created successfully.
+Database connection pool created successfully.
+INFO:     127.0.0.1:57133 - "GET /api/v1/available?_=1788072781383 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57133 - "GET /api/v1/notice?_=1788072781383 HTTP/1.1" 200 OK
+--- DOCKER START TEST ---
+INFO:     127.0.0.1:59281 - "GET /api/v1/clinic?_=1788072781383 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57133 - "GET /api/v1/progress_summary HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57557 - "GET /api/v1/available HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61656 - "GET / HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:61656 - "GET /css/base.css HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:61656 - "GET /css/layout.css HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:61656 - "GET /css/calendar.css HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:61656 - "GET /css/progress.css HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:61656 - "GET /css/modal.css HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:61656 - "GET /js/main.js HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:61656 - "GET /js/calendar.js HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:61656 - "GET /js/booking.js HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:61656 - "GET /js/lookup.js HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:61656 - "GET /js/roster.js HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:61656 - "GET /js/progress.js HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:61656 - "GET /js/clinic.js HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:61656 - "GET /js/notice.js HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:61656 - "GET /js/api.js HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:61656 - "GET /js/utils.js HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:61656 - "GET /js/modal.js HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:61656 - "GET /api/v1/available?_=1788072876582 HTTP/1.1" 200 OK
+--- DOCKER START TEST ---
+INFO:     127.0.0.1:61656 - "GET /api/v1/progress_summary HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61656 - "GET /api/v1/clinic?_=1788072876582 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61656 - "GET /api/v1/notice?_=1788072876583 HTTP/1.1" 200 OK
+--- DOCKER START TEST ---
+INFO:     127.0.0.1:52710 - "GET /api/v1/progress_summary HTTP/1.1" 200 OK
+--- DOCKER START TEST ---
+INFO:     127.0.0.1:59172 - "GET /api/v1/progress_summary HTTP/1.1" 200 OK
+--- DOCKER START TEST ---
+INFO:     127.0.0.1:53401 - "GET /api/v1/progress_summary HTTP/1.1" 200 OK
+--- DOCKER START TEST ---
+INFO:     127.0.0.1:60580 - "GET /api/v1/progress_summary HTTP/1.1" 200 OK
+--- DOCKER START TEST ---
+INFO:     127.0.0.1:63752 - "GET /api/v1/progress_summary HTTP/1.1" 200 OK
+--- DOCKER START TEST ---
+INFO:     127.0.0.1:64873 - "GET /api/v1/progress_summary HTTP/1.1" 200 OK
+Database connection pool created successfully.
+INFO:     127.0.0.1:0 - "GET /api/v1/available HTTP/1.1" 200 OK
+--- DOCKER START TEST ---
+Database connection pool created successfully.
+Database connection pool created successfully.
+Database connection pool created successfully.
+INFO:     127.0.0.1:0 - "GET /api/v1/available?_=1788073575344 HTTP/1.1" 200 OK
+Database connection pool created successfully.
+INFO:     127.0.0.1:0 - "GET /api/v1/notice?_=1788073575345 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:0 - "GET /api/v1/clinic?_=1788073575345 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:0 - "GET /api/v1/progress_summary HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55534 - "GET /health HTTP/1.1" 200 OK
+--- DOCKER START TEST ---
+INFO:     127.0.0.1:0 - "GET /api/v1/notice?_=1788073582499 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:0 - "GET /api/v1/available?_=1788073582498 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:0 - "GET /api/v1/clinic?_=1788073582499 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:0 - "GET /api/v1/progress_summary HTTP/1.1" 200 OK
+--- DOCKER START TEST ---
+INFO:     127.0.0.1:0 - "GET /api/v1/progress_summary HTTP/1.1" 200 OK
+--- DOCKER START TEST ---
+INFO:     127.0.0.1:0 - "GET /api/v1/progress_summary HTTP/1.1" 200 OK
+--- DOCKER START TEST ---
+INFO:     127.0.0.1:0 - "GET /api/v1/progress_summary HTTP/1.1" 200 OK
+--- DOCKER START TEST ---
+INFO:     127.0.0.1:0 - "GET /api/v1/progress_summary HTTP/1.1" 200 OK

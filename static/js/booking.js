@@ -7,6 +7,8 @@
 import * as api from "./api.js";
 import { esc, isValidTWId, showToast } from "./utils.js";
 import { showAlert } from "./modal.js";
+import { askFirstVisitInfo } from "./firstvisit.js";
+import { loadSlots, clearSlots, getSelectedSlotNo } from "./slots.js";
 
 let idModal, pickedDatePill, idInput, idHint, btnSubmit, shiftRadios;
 let pickedDateKey = null;
@@ -47,6 +49,11 @@ export function initBooking() {
       return;
     }
     loadDoctorsFor(date, shift);
+  });
+
+  // 醫師切換 → 重新載入該醫師的號碼表
+  document.addEventListener("change", (e) => {
+    if (e.target?.matches?.('input[name="doctor"]')) refreshSlots();
   });
 }
 
@@ -91,7 +98,7 @@ export async function openBookingModalWithPreset(dateKey, period, doctorName) {
   const shift = getSelectedShift();
   if (shift) {
     await loadDoctorsFor(dateKey, shift); // 直接載入，不靠 change 事件與 DOM 輪詢
-    selectDoctor(doctorName);
+    if (selectDoctor(doctorName)) await refreshSlots();
   }
   idInput.focus();
 }
@@ -142,7 +149,9 @@ async function loadDoctorsFor(date, shift) {
   const seq = ++doctorReqSeq;
   try {
     const doctors = await api.fetchDoctors(date, shift);
-    if (seq === doctorReqSeq) renderDoctors(doctors);
+    if (seq !== doctorReqSeq) return;
+    renderDoctors(doctors);
+    if (doctors.length) await refreshSlots(); // 預設選中第一位醫師，接著載入號碼表
   } catch (err) {
     console.error("讀取醫師失敗：", err);
     if (seq === doctorReqSeq) renderDoctors([]);
@@ -155,6 +164,7 @@ function renderDoctors(doctors) {
   if (!doctorsRow || !doctorChips) return;
 
   doctorChips.innerHTML = "";
+  clearSlots();
 
   if (!Array.isArray(doctors) || doctors.length === 0) {
     doctorsRow.hidden = true;
@@ -210,10 +220,29 @@ function selectDoctor(doctorName) {
   const target = [...wrap.querySelectorAll("input[name='doctor']")].find(
     (el) => el.value.trim() === doctorName.trim(),
   );
-  if (target) target.checked = true;
+  if (!target || target.checked) return false; // 找不到，或本來就是這位（號碼表已是他的）
+  target.checked = true;
+  return true;
+}
+
+// 依目前的日期、班別、醫師載入號碼表；沒有可預約號碼時停用送出鈕
+async function refreshSlots() {
+  const date = pickedDateKey || document.querySelector("#bkDate")?.value || "";
+  const shift = getSelectedShift();
+  const doctor = getSelectedDoctor();
+  if (!date || !shift || !doctor) {
+    clearSlots();
+    return;
+  }
+  btnSubmit.disabled = true;
+  const result = await loadSlots(date, shift, doctor);
+  if (result === null) return; // 已被更新的請求取代
+  // 自動配號模式：有醫師就能送出，名額由後端判斷
+  btnSubmit.disabled = result.enabled && result.available === 0;
 }
 
 async function onSubmit() {
+  if (btnSubmit.disabled) return; // 送出中或沒有可預約號碼時，Enter 也不送
   const raw = idInput.value.trim().toUpperCase();
   if (!isValidTWId(raw)) {
     idHint.textContent = "格式不正確，請輸入如 A123456789（第2碼為1或2）";
@@ -233,15 +262,35 @@ async function onSubmit() {
     showToast("請先選擇醫師");
     return;
   }
+  const no = getSelectedSlotNo();
+  if (!document.getElementById("slotsRow")?.hidden && no === null) {
+    showToast("請先選擇預約號碼");
+    return;
+  }
 
   btnSubmit.disabled = true;
+  let slotsReloaded = false;
   try {
-    const { ok, message } = await api.submitReservation({
-      date,
-      shift,
-      doctor,
-      pid: raw,
-    });
+    const payload = { date, shift, doctor, pid: raw };
+    if (no !== null) payload.no = no;
+    let result = await api.submitReservation(payload);
+
+    // 初診：彈出基本資料視窗，填完帶資料重送
+    if (!result.ok && result.code === "first_visit") {
+      const info = await askFirstVisitInfo(raw);
+      if (!info) return; // 按取消 → 回到預約視窗，班別、醫師都還在
+      result = await api.submitReservation({ ...payload, first_visit: info });
+    }
+
+    const { ok, message, reservation } = result;
+
+    // 號碼被別人搶先預約：提示後重新載入號碼表，讓病人改選
+    if (!ok && result.code === "slot_taken") {
+      await showAlert(message, { title: "請重新選擇號碼" });
+      await refreshSlots(); // 會依剩餘號碼決定送出鈕狀態
+      slotsReloaded = true;
+      return;
+    }
 
     if (!ok) {
       showToast("送出失敗，請稍後再試", "error");
@@ -251,11 +300,52 @@ async function onSubmit() {
 
     closeBookingModal();
     showToast("預約資料送出成功!", "success");
-    await showAlert(message || "預約成功！", { title: "完成" });
+    await showAlert(message || "預約成功！", {
+      title: "完成",
+      node: buildReservationDetail(reservation),
+    });
   } catch (err) {
     console.error(err);
     showToast("送出失敗，請稍後再試");
   } finally {
-    btnSubmit.disabled = false;
+    if (!slotsReloaded) btnSubmit.disabled = false;
   }
+}
+
+// 組預約成功明細（label 粗體綠、序號紅色放大、備註灰色小字）
+function buildReservationDetail(r) {
+  if (!r) return null;
+  const box = document.createElement("div");
+  box.className = "reserve-detail";
+
+  const row = (label, value, cls = "") => {
+    const div = document.createElement("div");
+    div.className = "rd-row";
+
+    const b = document.createElement("b");      // ← 標籤一定要是 <b>
+    b.textContent = label;
+
+    const span = document.createElement("span");
+    span.textContent = value;
+    if (cls) span.className = cls;               // ← 序號的 rd-no 靠這行掛上
+
+    div.append(b, span);
+    return div;
+  };
+
+  box.append(
+    row("預約日期", r.date),
+    row("預約班別", r.shift),
+    row("預約醫師", r.doctor),
+    row("預約序號", r.no, "rd-no"),              // ← 第三個參數不能少
+  );
+  if (r.time) box.insertBefore(row("預約時間", r.time), box.lastChild);
+
+  if (r.note) {
+    const p = document.createElement("p");
+    p.className = "rd-note";
+    p.textContent = r.note;
+    box.appendChild(p);
+  }
+  return box;
 }

@@ -17,24 +17,6 @@ async function getJSON(path, params = {}, fallback = null) {
   return { status: res.status, ok: res.ok, data };
 }
 
-// 從 Response 萃取錯誤訊息：支援 JSON 與純文字
-export async function extractErrorMessage(res) {
-  const ct = res.headers.get("content-type") || "";
-  try {
-    if (ct.includes("application/json")) {
-      const j = await res.json();
-      // FastAPI 常見結構：{"detail": "..."} 或 {"detail":[{msg:...}]}
-      if (typeof j.detail === "string") return j.detail;
-      if (Array.isArray(j.detail) && j.detail[0]?.msg) return j.detail[0].msg;
-      if (typeof j.message === "string") return j.message;
-      return JSON.stringify(j);
-    }
-    return await res.text();
-  } catch {
-    return `HTTP ${res.status}`;
-  }
-}
-
 // ===== 各端點 =====
 
 // 可預約日期 → Set<"YYYY-MM-DD">
@@ -63,15 +45,42 @@ export async function fetchDoctors(dateKey, shift) {
   return Array.isArray(data) ? data : data?.doctors || [];
 }
 
-// 送出預約 → { ok, message }
+// 送出預約 → 成功 { ok, message, reservation }；失敗 { ok, code, message }
 export async function submitReservation(payload) {
   const res = await fetch(`${API_BASE}/api/v1/records?_=${Date.now()}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
   });
-  const message = await extractErrorMessage(res);
-  return { ok: res.ok, message };
+
+  if (!res.ok) {
+    let code = null;
+    let message = `HTTP ${res.status}`;
+    try {
+      const j = await res.json();
+      if (j?.detail?.code) {
+        code = j.detail.code;            // 例如 "first_visit"
+        message = j.detail.message;
+      } else if (typeof j?.detail === "string") {
+        message = j.detail;
+      } else if (Array.isArray(j?.detail) && j.detail[0]?.msg) {
+        message = j.detail[0].msg;
+      }
+    } catch {
+        /* 保留預設訊息 */
+    }
+    return { ok: false, code, message };
+  }
+
+  let data = {};
+  try {
+    data = await res.json();
+  } catch { /* 保持空物件 */ }
+  return {
+    ok: true,
+    message: data.message || "預約成功！",
+    reservation: data.reservation || null,
+  };
 }
 
 // 查詢某身分證的預約 → { status, ok, data }
@@ -123,4 +132,20 @@ export async function fetchRoster(year, month) {
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   const data = await res.json(); // 期望 { rows: [...] }
   return data?.rows ?? [];
+}
+
+// 號碼表 → { enabled, showTime, slots: [{ no, time, type, taken }] }
+// enabled 為 false 時是自動配號模式（系統設定「月顯示版本顯示時間表」不是 Y）
+export async function fetchSlots(dateKey, shift, doctor) {
+  const { ok, data } = await getJSON("/api/v1/shifts/slots", {
+    date: dateKey,
+    shift,
+    doctor,
+  });
+  if (!ok) throw new Error("slots failed");
+  return {
+    enabled: !!data?.enabled,
+    showTime: !!data?.show_time,
+    slots: data?.slots ?? [],
+  };
 }

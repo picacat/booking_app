@@ -134,8 +134,10 @@ function renderBookingTable(container, rows, pid) {
       showToast("取消失敗", "error");
     }
 
+    // 最後一筆取消完就直接關閉視窗（還有剩才留著讓使用者繼續取消）
     if (!container.querySelectorAll("tbody tr").length) {
-      container.textContent = "目前沒有預約。";
+      document.getElementById("lookupModal").classList.remove("show");
     }
+
   });
 }

@@ -12,6 +12,7 @@
     <link rel="stylesheet" href="css/calendar.css" />
     <link rel="stylesheet" href="css/progress.css" />
     <link rel="stylesheet" href="css/modal.css" />
+    <link rel="stylesheet" href="css/slots.css" />
   </head>
   <body>
     <header class="clinic-header">
@@ -205,6 +206,12 @@
             </div>
           </div>
 
+          <div class="row" id="slotsRow" hidden>
+            <label class="sub">選擇號碼：</label>
+            <div class="slot-grid" id="slotGrid"></div>
+            <div class="slot-legend" id="slotLegend"></div>
+          </div>
+
           <div class="row">
             <label for="idInput">身分證字號（大寫英數）：</label>
             <input
@@ -229,6 +236,37 @@
     </div>
     <div class="toast" id="toast"><i>✓</i><span>訊息內容</span></div>
     <!-- 通用提示視窗（按下「確定」才關閉） -->
+
+    <!-- 初診基本資料 Modal -->
+    <div class="modal-backdrop" id="firstVisitModal" aria-hidden="true">
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="fvTitle">
+            <header id="fvTitle">初診基本資料</header>
+            <div class="body">
+            <div class="sub">查無您的就診紀錄，請填寫以下資料完成初診預約</div>
+            <div class="row">
+                <span>身分證字號</span>
+                <span class="datepill" id="fvPid"></span>
+            </div>
+            <div class="row">
+                <label for="fvName">姓名</label>
+                <input type="text" id="fvName" maxlength="20" autocomplete="name" />
+            </div>
+            <div class="row">
+                <label for="fvBirthday">生日（民國年月日）</label>
+                <input type="text" id="fvBirthday" inputmode="numeric" placeholder="例：650315 或 65/3/15" />
+            </div>
+            <div class="row">
+                <label for="fvPhone">聯絡電話</label>
+                <input type="tel" id="fvPhone" inputmode="numeric" autocomplete="tel" placeholder="例：0912345678" />
+            </div>
+            <div class="sub" id="fvHint" style="color:#d32f2f;"></div>
+            </div>
+            <footer>
+            <button class="btn-ghost" id="fvCancel">取消</button>
+            <button class="btn-primary" id="fvOk">送出預約</button>
+            </footer>
+        </div>
+    </div>
 
     <div class="modal-backdrop" id="alertModal" aria-hidden="true">
       <div

@@ -50,26 +50,6 @@ def get_connection():
         print(f"Error getting connection from pool: {err}")
         raise err
 
-# try:
-#     connection_pool = MySQLConnectionPool(
-#         pool_name="calendar_pool",
-#         pool_size=10,
-#         **DB_CONFIG
-#     )
-# except DBError as err:
-#     print(f"Error creating connection pool: {err}")
-
-
-# def get_connection():
-#     '''
-#     從連線池中獲取一個連線
-#     '''
-#     try:
-#         return connection_pool.get_connection()
-#     except DBError as err:
-#         print(f"Error getting connection from pool: {err}")
-#         raise err
-
 
 def get_rows(sql, params=None):
     conn = get_connection()
@@ -109,3 +89,14 @@ def get_system_settings(field):
         return None
 
     return rows[0]['Value']
+
+
+def insert_and_get_id(sql, params=None):
+    conn = get_connection()
+    try:
+        with conn.cursor(dictionary=True) as cur:
+            cur.execute(sql, params or ())
+            conn.commit()
+            return cur.lastrowid
+    finally:
+        conn.close()

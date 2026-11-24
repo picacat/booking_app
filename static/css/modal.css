@@ -359,3 +359,37 @@ body.modal-open {
   font-size: 1.3rem;
   line-height: 1.5;
 }
+
+.reserve-detail { margin-top: 14px; }
+.rd-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 1px dashed #ccc;
+  font-size: 1.3rem;
+}
+.rd-row b { color: #2e7d32; }           /* 標籤：粗體綠 */
+.rd-no {
+  color: #d32f2f;                        /* 序號：紅色再放大 */
+  font-weight: 700;
+  font-size: 1.6rem;
+}
+.rd-note { margin-top: 10px; font-size: 1rem; color: #777; }
+
+/* ===== 視窗改為上下三段彈性排版：內容過長時只捲動中間，按鈕列永遠完整顯示 ===== */
+.modal {
+  display: flex;
+  flex-direction: column;
+}
+.modal > header,
+.modal > footer {
+  flex-shrink: 0;
+}
+.modal > .body {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+}
+.modal > footer {
+  padding: 14px 16px 18px;
+}

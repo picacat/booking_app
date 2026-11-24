@@ -1,0 +1,3 @@
+2026/08/30 14:58:50 [emerg] 43704#34840: CreateFile() "C:\booking_app/conf/nginx.conf" failed (3: The system cannot find the path specified)
+2026/08/30 14:59:31 [emerg] 37608#43056: CreateFile() "C:\booking_app/conf/nginx.conf" failed (3: The system cannot find the path specified)
+2026/08/30 15:05:59 [emerg] 38616#36636: CreateFile() "C:\booking_app/conf/nginx.conf" failed (3: The system cannot find the path specified)
