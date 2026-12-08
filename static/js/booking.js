@@ -245,7 +245,7 @@ async function onSubmit() {
   if (btnSubmit.disabled) return; // 送出中或沒有可預約號碼時，Enter 也不送
   const raw = idInput.value.trim().toUpperCase();
   if (!isValidTWId(raw)) {
-    idHint.textContent = "格式不正確，請輸入如 A123456789（第2碼為1或2）";
+    idHint.textContent = "格式不正確，請輸入如 A123456789";
     idInput.focus();
     return;
   }

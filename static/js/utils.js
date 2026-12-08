@@ -21,9 +21,18 @@ export const sameDate = (a, b) =>
   a.getDate() === b.getDate();
 
 // 台灣身分證基本檢核（僅格式；如需更嚴謹可加入權重檢查）
+// export function isValidTWId(s) {
+//   if (!s) return false;
+//   return /^[A-Z][12]\d{8}$/.test(s.toUpperCase());
+// }
+
+// 身分證／居留證格式檢核（僅格式，不驗檢查碼）
+//   身分證：       A123456789（第 2 碼 1、2）
+//   新式居留證：   A812345678（第 2 碼 8、9，2021 年起與身分證同格式）
+//   舊式居留證：   AB12345678（第 2 碼 A～D）
 export function isValidTWId(s) {
   if (!s) return false;
-  return /^[A-Z][12]\d{8}$/.test(s.toUpperCase());
+  return /^[A-Z][1289A-D]\d{8}$/.test(s.toUpperCase());
 }
 
 // 清除零寬字元 / 全形空白後 trim

@@ -13,8 +13,10 @@ class Booking(BaseModel):
     """預約資料"""
     id: int
     reserve_date: datetime.date
+    time: str = ""          # 預約時間 HH:MM；自選號模式才回傳，否則為空字串
     period: str
     doctor: str
+    no: int | None = None   # 預約號碼
 
 
 @router.get("/booking", response_model=list[Booking])
@@ -28,14 +30,26 @@ def list_booking(pid: str = Query(..., min_length=2)):
     sql = f"""
         SELECT
             ReserveKey AS id,
-            DATE(ReserveDate) AS reserve_date,
+            ReserveDate AS reserve_dt,
             Period AS period,
-            Doctor AS doctor
+            Doctor AS doctor,
+            ReserveNo AS no
         FROM reserve
         WHERE DATE(ReserveDate) > %s AND {cond}
         ORDER BY ReserveDate
     """
-    return db.get_rows(sql, (datetime.date.today(), *cparams))
+    rows = db.get_rows(sql, (datetime.date.today(), *cparams))
+
+    # 「月顯示版本顯示時間表」= Y 才顯示預約時間
+    show_time = utils.is_slot_mode()
+    for row in rows:
+        dt = row.pop('reserve_dt')
+        row['reserve_date'] = dt.date()
+        # 時間為 00:00 代表班表沒有設定時間，不顯示
+        row['time'] = dt.strftime('%H:%M') if show_time and dt.strftime('%H:%M') != '00:00' else ''
+        row['no'] = utils.get_integer(row['no']) or None
+
+    return rows
 
 
 @router.delete("/booking/{reserve_id}")

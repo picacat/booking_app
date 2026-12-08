@@ -61,72 +61,61 @@ async function doLookup() {
   }
 }
 
-// 產生表格 + 操作列（取消）
+// 產生預約卡片清單（每筆一張卡，手機上比表格好讀）
+const WEEKDAY = ["日", "一", "二", "三", "四", "五", "六"];
+
 function renderBookingTable(container, rows, pid) {
   if (!container) return;
 
-  const html = `
-    <div class="table-wrap">
-      <table class="table">
-        <thead>
-          <tr>
-            <th>日期</th>
-            <th>班別</th>
-            <th>醫師</th>
-            <th style="text-align:center;">操作</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${rows
-            .map((r) => {
-              const id = r.id ?? r.reserve_id ?? "";
-              const date = (r.reserve_date ?? r.date ?? "").toString();
-              return `
-              <tr data-row="${esc(id)}">
-                <td>${esc(date)}</td>
-                <td>${esc(r.period ?? "")}</td>
-                <td>${esc(r.doctor ?? "")}</td>
-                <td style="text-align:right;">
-                  <button class="btn-danger btn-cancel" data-id="${esc(id)}">
-                    取消預約
-                  </button>
-                </td>
-              </tr>
-            `;
-            })
-            .join("")}
-        </tbody>
-      </table>
+  container.innerHTML = `
+    <div class="lookup-list">
+      ${rows
+        .map((r) => {
+          const id = r.id ?? r.reserve_id ?? "";
+          const date = (r.reserve_date ?? r.date ?? "").toString();
+          const wd = date ? WEEKDAY[new Date(`${date}T00:00:00`).getDay()] : "";
+          const time = r.time ?? ""; // 自選號模式才有時間
+          const no = r.no ? `${r.no}號` : "—";
+          const when = `${date}${wd ? `（${wd}）` : ""}${time ? ` ${time}` : ""}`;
+          return `
+          <div class="lookup-card" data-when="${esc(when)}" data-period="${esc(r.period ?? "")}"
+               data-doctor="${esc(r.doctor ?? "")}" data-no="${esc(no)}">
+            <div class="lookup-info">
+              <div class="lookup-when">${esc(when)}</div>
+              <div class="lookup-detail">
+                ${esc(r.period ?? "")}・${esc(r.doctor ?? "")}・<span class="lookup-no">${esc(no)}</span>
+              </div>
+            </div>
+            <button class="btn-danger btn-cancel" data-id="${esc(id)}">取消預約</button>
+          </div>`;
+        })
+        .join("")}
     </div>
   `;
 
-  container.innerHTML = html;
+  const list = container.querySelector(".lookup-list");
+  if (!list) return;
 
-  const table = container.querySelector(".table");
-  if (!table) return;
-
-  table.addEventListener("click", async (e) => {
+  list.addEventListener("click", async (e) => {
     const btn = e.target.closest(".btn-cancel");
     if (!btn) return;
 
     const id = btn.getAttribute("data-id");
     if (!id) return;
 
-    // 取該列資訊，顯示在確認訊息裡
-    const tr = btn.closest("tr");
-    const date = tr?.children?.[0]?.textContent?.trim() ?? "";
-    const period = tr?.children?.[1]?.textContent?.trim() ?? "";
-    const doctor = tr?.children?.[2]?.textContent?.trim() ?? "";
+    // 取該筆資訊，顯示在確認訊息裡
+    const card = btn.closest(".lookup-card");
+    const d = card?.dataset ?? {};
 
     const ok = window.confirm(
-      `確定要取消這筆預約嗎？\n\n日期：${date}\n班別：${period}\n醫師：${doctor}`,
+      `確定要取消這筆預約嗎？\n\n日期：${d.when}\n班別：${d.period}\n醫師：${d.doctor}\n號碼：${d.no}`,
     );
     if (!ok) return;
 
     btn.disabled = true;
     try {
       await api.cancelBooking(id, pid);
-      tr?.remove();
+      card?.remove();
       showToast("已取消預約", "success");
     } catch (err) {
       console.error(err);
@@ -135,9 +124,8 @@ function renderBookingTable(container, rows, pid) {
     }
 
     // 最後一筆取消完就直接關閉視窗（還有剩才留著讓使用者繼續取消）
-    if (!container.querySelectorAll("tbody tr").length) {
+    if (!list.querySelector(".lookup-card")) {
       document.getElementById("lookupModal").classList.remove("show");
     }
-
   });
 }

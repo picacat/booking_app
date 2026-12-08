@@ -66,3 +66,20 @@
   border: 2px solid var(--slot-color);
   background: var(--slot-bg);
 }
+
+/* ====== 查詢預約：卡片清單 ====== */
+.lookup-list { display: grid; gap: 10px; }
+.lookup-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  border-radius: 12px;
+  background: #fff;
+}
+.lookup-info { flex: 1; min-width: 0; }
+.lookup-when { font-size: 1.15rem; font-weight: 700; color: #222; }
+.lookup-detail { margin-top: 4px; font-size: 1.05rem; color: #444; }
+.lookup-no { font-weight: 700; color: #d32f2f; }
+.lookup-card .btn-cancel { flex-shrink: 0; white-space: nowrap; }

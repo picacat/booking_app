@@ -6,7 +6,8 @@ from app import db
 
 
 FIRST_VISIT_SOURCE = '網路初診預約'
-TW_ID_RE = re.compile(r'^[A-Z][12]\d{8}$')
+# TW_ID_RE = re.compile(r'^[A-Z][12]\d{8}$')
+TW_ID_RE = re.compile(r'^[A-Z][1289A-D]\d{8}$')   # 身分證、新式／舊式居留證
 
 
 def resolve_patient(pid):
